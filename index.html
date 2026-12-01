@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أداة المحل</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <h1 id="shopTitle">أداة المحل</h1>
+  <nav class="tabs" aria-label="الأقسام">
+    <button type="button" data-tab="orders" class="active">الطلبات</button>
+    <button type="button" data-tab="catalog">الكتالوج</button>
+    <button type="button" data-tab="reports">التقارير</button>
+    <button type="button" data-tab="settings">الإعدادات</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-orders" data-section>
+    <div class="card">
+      <h2>طلب جديد</h2>
+      <p class="hint">لما العميل يبعت طلبه على واتساب، سجّله هنا عشان يتحسب في التقارير.</p>
+      <form id="orderForm" class="grid">
+        <label>اسم العميل <input id="oName" required></label>
+        <label>موبايل العميل <input id="oPhone" inputmode="tel"></label>
+        <label class="wide">العنوان <input id="oAddress"></label>
+        <div class="wide">
+          <span class="label-text">اختار المنتجات والكميات</span>
+          <div id="oItems"></div>
+        </div>
+        <label>الإجمالي (ج.م) <input id="oTotal" type="number" min="0" step="any" placeholder="يتحسب تلقائي"></label>
+        <label class="wide">ملاحظات أو نص رسالة العميل <textarea id="oNote" rows="3"></textarea></label>
+        <div class="wide actions">
+          <button type="submit" class="primary">احفظ الطلب</button>
+          <span id="orderMsg" class="hint" role="status"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row between wrap">
+        <h2>الطلبات</h2>
+        <label class="inline">عرض <select id="orderFilter"></select></label>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+
+  <section id="tab-catalog" data-section hidden>
+    <div class="card">
+      <h2>منتج جديد</h2>
+      <form id="productForm" class="grid">
+        <label>اسم المنتج <input id="pName" required></label>
+        <label>السعر (ج.م) <input id="pPrice" type="number" min="0" step="any" required></label>
+        <div class="wide actions"><button type="submit" class="primary">أضف المنتج</button><span id="productMsg" class="hint" role="status"></span></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>المنتجات</h2>
+      <p class="hint">عدّل الاسم أو السعر مباشرة. المنتج اللي مش متاح مش بيظهر لزباين صفحة الطلب.</p>
+      <div id="productsList"></div>
+    </div>
+
+    <div class="card" id="shareBox">
+      <h2>لينك صفحة الطلب للزباين</h2>
+      <p id="shareNote" class="hint"></p>
+      <div class="row wrap">
+        <input id="shareLink" readonly aria-label="لينك صفحة الطلب">
+        <button type="button" id="copyLinkBtn">انسخ اللينك</button>
+        <a class="btn" id="openLinkBtn" target="_blank" rel="noopener">افتح الصفحة</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-reports" data-section hidden>
+    <div class="card">
+      <div class="row wrap report-controls no-print">
+        <label class="inline">نوع التقرير
+          <select id="reportMode">
+            <option value="daily">يومي</option>
+            <option value="weekly">أسبوعي</option>
+          </select>
+        </label>
+        <label class="inline">التاريخ <input type="date" id="reportDate"></label>
+        <button type="button" id="printBtn">اطبع</button>
+        <button type="button" id="csvBtn">حمّل Excel (CSV)</button>
+      </div>
+    </div>
+    <div class="card report" id="reportOut"></div>
+  </section>
+
+  <section id="tab-settings" data-section hidden>
+    <div class="card">
+      <h2>بيانات المحل</h2>
+      <form id="settingsForm" class="grid">
+        <label>اسم المحل <input id="shopName"></label>
+        <label>رقم واتساب المحل <input id="shopPhone" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+        <div class="wide actions"><button type="submit" class="primary">احفظ</button><span id="settingsMsg" class="hint" role="status"></span></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>التخزين</h2>
+      <p id="storageStatus" class="hint"></p>
+      <p class="hint">البيانات محفوظة على المتصفح ده. اعمل نسخة احتياطية من حين للتاني، خصوصاً قبل ما تمسح بيانات المتصفح.</p>
+      <div class="row wrap">
+        <button type="button" id="exportBtn">حمّل نسخة احتياطية</button>
+        <label class="file-btn">استرجع نسخة<input type="file" id="importFile" accept=".json,application/json"></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="shared.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

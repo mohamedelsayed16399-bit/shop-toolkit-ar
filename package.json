@@ -1,0 +1,10 @@
+{
+  "name": "shop-toolkit-ar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "أداة المحل: طلبات واتساب وكتالوج وتقارير مبيعات",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/browser-check.mjs"
+  }
+}
