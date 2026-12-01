@@ -12,6 +12,13 @@
 - `config.js`: إعدادات Firebase اختيارية (لسه مش متوصلة، انظر تحت).
 - `tests/browser-check.mjs`: اختبار تلقائي في المتصفح.
 
+## الصفحات المنشورة
+
+- لوحة المحل: https://mohamedelsayed16399-bit.github.io/shop-toolkit-ar/
+- صفحة الطلب للزباين: https://mohamedelsayed16399-bit.github.io/shop-toolkit-ar/order.html
+
+اللينك اللي بتبعته للزباين بيتعمل من اللوحة ومعاه الكتالوج، فالصفحة العامة مش بتعرض بياناتك.
+
 ## أول مرة تستخدمها
 
 1. افتح `index.html` في المتصفح.
