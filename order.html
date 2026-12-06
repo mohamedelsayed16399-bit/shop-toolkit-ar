@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اطلب من المحل</title>
+<meta name="description" content="اطلب من المحل — اختار منتجاتك وابعت طلبك على واتساب.">
+<meta name="theme-color" content="#128c5e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -38,5 +45,6 @@
 </main>
 <script src="shared.js"></script>
 <script src="order.js"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}</script>
 </body>
 </html>
