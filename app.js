@@ -230,6 +230,8 @@
           return '<div class="product-row" data-id="' + S.esc(p.id) + '">' +
             '<input data-field="name" value="' + S.esc(p.name) + '" aria-label="اسم المنتج">' +
             '<input data-field="price" type="number" min="0" step="any" value="' + S.esc(p.price) + '" aria-label="السعر">' +
+            '<input data-field="stock" type="number" min="0" step="1" value="' + (p.stock == null ? '' : S.esc(p.stock)) + '" placeholder="مخزون" aria-label="المخزون">' +
+            (p.stock != null && Number(p.stock) <= 3 ? '<span class="hint" style="color:#b91c1c">⚠️ مخزون قليل</span>' : '') +
             '<label class="check"><input type="checkbox" data-field="active"' + (p.active ? ' checked' : '') + '> متاح للطلب</label>' +
             '<button type="button" class="danger" data-action="delProduct">حذف</button></div>';
         }).join('')
@@ -280,7 +282,9 @@
       flash('productMsg', 'اكتب سعر صح');
       return;
     }
-    data.products.push({ id: S.uid(), name: name, price: S.round2(price), active: true });
+    var stockRaw = $('pStock').value.trim();
+    var stock = stockRaw === '' ? null : Math.max(0, Math.floor(Number(stockRaw)) || 0);
+    data.products.push({ id: S.uid(), name: name, price: S.round2(price), active: true, stock: stock });
     $('productForm').reset();
     productsChanged();
     flash('productMsg', 'اتضاف المنتج');
@@ -300,6 +304,14 @@
       var price = Number(e.target.value);
       if (e.target.value.trim() === '' || isNaN(price) || price < 0) { e.target.value = p.price; return; }
       p.price = S.round2(price);
+    } else if (field === 'stock') {
+      var sv = e.target.value.trim();
+      if (sv === '') { p.stock = null; }
+      else {
+        var sn = Number(sv);
+        if (isNaN(sn) || sn < 0) { e.target.value = p.stock == null ? '' : p.stock; return; }
+        p.stock = Math.floor(sn);
+      }
     } else if (field === 'active') {
       p.active = e.target.checked;
     }

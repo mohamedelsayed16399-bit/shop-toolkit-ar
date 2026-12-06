@@ -61,13 +61,14 @@
       <form id="productForm" class="grid">
         <label>اسم المنتج <input id="pName" required></label>
         <label>السعر (ج.م) <input id="pPrice" type="number" min="0" step="any" required></label>
+        <label>المخزون (اختياري) <input id="pStock" type="number" min="0" step="1" placeholder="سيبه فاضي لو مش بتعدّ"></label>
         <div class="wide actions"><button type="submit" class="primary">أضف المنتج</button><span id="productMsg" class="hint" role="status"></span></div>
       </form>
     </div>
 
     <div class="card">
       <h2>المنتجات</h2>
-      <p class="hint">عدّل الاسم أو السعر مباشرة. المنتج اللي مش متاح مش بيظهر لزباين صفحة الطلب.</p>
+      <p class="hint">عدّل الاسم أو السعر أو المخزون مباشرة. المنتج اللي مش متاح مش بيظهر لزباين صفحة الطلب.</p>
       <div id="productsList"></div>
     </div>
 
