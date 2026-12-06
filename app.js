@@ -41,6 +41,17 @@
 
   // ---------- tabs ----------
 
+  // الحقول اللي جوه قسم مخفي لازم تبقى disabled عشان المتصفح ما يحاولش
+  // يعملها validation ويفشل في التركيز عليها ("invalid form control is not focusable").
+  // الحقول الظاهرة بتفضل بنفس validation الأصلي.
+  function syncHiddenControls() {
+    document.querySelectorAll('[data-section]').forEach(function (s) {
+      s.querySelectorAll('input, select, textarea, button').forEach(function (c) {
+        c.disabled = !!s.hidden;
+      });
+    });
+  }
+
   function showTab(name) {
     document.querySelectorAll('[data-tab]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.tab === name);
@@ -48,6 +59,7 @@
     document.querySelectorAll('[data-section]').forEach(function (s) {
       s.hidden = s.id !== 'tab-' + name;
     });
+    syncHiddenControls();
     if (name === 'reports') renderReport();
   }
 
@@ -494,6 +506,7 @@
     renderShare();
     renderReport();
     renderSettings();
+    syncHiddenControls();
   }
 
   document.querySelectorAll('[data-tab]').forEach(function (b) {

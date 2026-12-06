@@ -40,6 +40,7 @@ body {
   padding: 8px 14px;
   font: inherit;
   cursor: pointer;
+  min-height: 44px;
 }
 .tabs button.active { background: #fff; color: var(--brand-dark); font-weight: 700; }
 
@@ -74,6 +75,7 @@ input, select, textarea {
   background: #fff;
   width: 100%;
   min-width: 0;
+  min-height: 44px;
 }
 input[type="checkbox"] { width: auto; }
 input[type="number"] { direction: ltr; text-align: right; }
@@ -89,6 +91,7 @@ button, .btn, .file-btn {
   cursor: pointer;
   text-decoration: none;
   font-size: 14px;
+  min-height: 44px;
 }
 button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
 button.danger { color: var(--danger); border-color: #f0c4c0; }
