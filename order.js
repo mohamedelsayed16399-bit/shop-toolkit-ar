@@ -16,7 +16,7 @@
           shopName: String(d.s || ''),
           phone: String(d.p || ''),
           items: (d.items || []).filter(function (x) { return x && x.name; })
-            .map(function (x) { return { id: String(x.id), name: String(x.name), price: Number(x.price) || 0 }; })
+            .map(function (x) { return { id: String(x.id), name: String(x.name), price: S.clampMoney(x.price) }; })
         };
       } catch (e) {
         return null;
@@ -28,7 +28,7 @@
     return {
       shopName: data.settings.shopName,
       phone: data.settings.phone,
-      items: active.map(function (p) { return { id: p.id, name: p.name, price: Number(p.price) || 0 }; })
+      items: active.map(function (p) { return { id: p.id, name: p.name, price: S.clampMoney(p.price) }; })
     };
   }
 
@@ -48,15 +48,20 @@
 
   $('products').innerHTML = catalog.items.map(function (p, i) {
     return '<div class="pick-row"><span>' + S.esc(p.name) + ' <small>' + S.money(p.price) + '</small></span>' +
-      '<input type="number" min="0" step="any" value="0" data-idx="' + i + '" aria-label="كمية ' + S.esc(p.name) + '"></div>';
+      '<input type="number" min="0" max="' + S.MAXQ + '" step="any" value="0" data-idx="' + i + '" aria-label="كمية ' + S.esc(p.name) + '"></div>';
   }).join('');
 
+  var qtyError = '';
   function pickedLines() {
     var lines = [];
+    qtyError = '';
     document.querySelectorAll('#products input[data-idx]').forEach(function (inp) {
       var qty = Number(inp.value);
       var p = catalog.items[Number(inp.dataset.idx)];
-      if (p && qty > 0) lines.push({ name: p.name, price: p.price, qty: qty });
+      if (!p) return;
+      if (inp.value.trim() !== '' && (!isFinite(qty) || qty < 0)) qtyError = 'الكمية بالسالب مش منطقية — اكتب صفر أو أكتر';
+      else if (qty > S.MAXQ) qtyError = 'الكمية أكبر من ١٠٠ ألف — غالبًا صفر زيادة';
+      else if (qty > 0) lines.push({ name: p.name, price: p.price, qty: qty });
     });
     return lines;
   }
@@ -92,11 +97,13 @@
       return;
     }
     var lines = pickedLines();
+    if (qtyError) { $('formMsg').textContent = qtyError; return; }
     if (!lines.length) {
       $('formMsg').textContent = 'اختار منتج واحد على الأقل وحدد الكمية';
       return;
     }
     var total = sumLines(lines);
+    if (total > S.MAXM) { $('formMsg').textContent = 'الإجمالي أكبر من ١٠٠ مليون — راجع الكميات، غالبًا صفر زيادة'; return; }
     var message = buildMessage(lines, total, {
       name: name,
       phone: $('cPhone').value.trim(),

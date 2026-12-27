@@ -87,17 +87,22 @@
     $('oItems').innerHTML = act.length
       ? '<div class="picker">' + act.map(function (p) {
           return '<div class="pick-row"><span>' + S.esc(p.name) + ' <small>' + S.money(p.price) + '</small></span>' +
-            '<input type="number" min="0" step="any" value="0" data-pid="' + S.esc(p.id) + '" aria-label="كمية ' + S.esc(p.name) + '"></div>';
+            '<input type="number" min="0" max="' + S.MAXQ + '" step="any" value="0" data-pid="' + S.esc(p.id) + '" aria-label="كمية ' + S.esc(p.name) + '"></div>';
         }).join('') + '</div>'
       : '<p class="muted">ضيف منتجات في الكتالوج الأول عشان تختار منها</p>';
   }
 
+  var qtyError = '';
   function pickedItems() {
     var out = [];
+    qtyError = '';
     document.querySelectorAll('#oItems input[data-pid]').forEach(function (inp) {
       var qty = Number(inp.value);
       var p = data.products.find(function (x) { return x.id === inp.dataset.pid; });
-      if (p && qty > 0) out.push({ productId: p.id, name: p.name, price: Number(p.price) || 0, qty: qty });
+      if (!p) return;
+      if (inp.value.trim() !== '' && (!isFinite(qty) || qty < 0)) qtyError = 'الكمية بالسالب مش منطقية — اكتب صفر أو أكتر';
+      else if (qty > S.MAXQ) qtyError = 'الكمية أكبر من ١٠٠ ألف — غالبًا صفر زيادة';
+      else if (qty > 0) out.push({ productId: p.id, name: p.name, price: S.clampMoney(p.price), qty: qty });
     });
     return out;
   }
@@ -178,6 +183,7 @@
       return;
     }
     var items = pickedItems();
+    if (qtyError) { flash('orderMsg', qtyError); return; }
     var typed = $('oTotal').value.trim();
     var total = typed === '' ? computeTotal(items) : S.round2(Number(typed));
     var note = $('oNote').value.trim();
@@ -186,7 +192,11 @@
       return;
     }
     if (isNaN(total) || total < 0) {
-      flash('orderMsg', 'الإجمالي لازم يكون رقم صح');
+      flash('orderMsg', 'الإجمالي بالسالب مش منطقي — اكتب صفر أو أكتر');
+      return;
+    }
+    if (total > S.MAXM) {
+      flash('orderMsg', 'الإجمالي أكبر من ١٠٠ مليون — غالبًا صفر زيادة');
       return;
     }
     var no = data.settings.nextOrderNo;
@@ -241,8 +251,8 @@
       ? data.products.map(function (p) {
           return '<div class="product-row" data-id="' + S.esc(p.id) + '">' +
             '<input data-field="name" value="' + S.esc(p.name) + '" aria-label="اسم المنتج">' +
-            '<input data-field="price" type="number" min="0" step="any" value="' + S.esc(p.price) + '" aria-label="السعر">' +
-            '<input data-field="stock" type="number" min="0" step="1" value="' + (p.stock == null ? '' : S.esc(p.stock)) + '" placeholder="مخزون" aria-label="المخزون">' +
+            '<input data-field="price" type="number" min="0" max="' + S.MAXM + '" step="any" value="' + S.esc(p.price) + '" aria-label="السعر">' +
+            '<input data-field="stock" type="number" min="0" max="' + S.MAXSTOCK + '" step="1" value="' + (p.stock == null ? '' : S.esc(p.stock)) + '" placeholder="مخزون" aria-label="المخزون">' +
             (p.stock != null && Number(p.stock) <= 3 ? '<span class="hint" style="color:#b91c1c">⚠️ مخزون قليل</span>' : '') +
             '<label class="check"><input type="checkbox" data-field="active"' + (p.active ? ' checked' : '') + '> متاح للطلب</label>' +
             '<button type="button" class="danger" data-action="delProduct">حذف</button></div>';
@@ -291,11 +301,24 @@
       return;
     }
     if ($('pPrice').value.trim() === '' || isNaN(price) || price < 0) {
-      flash('productMsg', 'اكتب سعر صح');
+      flash('productMsg', 'السعر بالسالب مش منطقي — اكتب صفر أو أكتر');
+      return;
+    }
+    if (price > S.MAXM) {
+      flash('productMsg', 'السعر أكبر من ١٠٠ مليون — غالبًا صفر زيادة');
       return;
     }
     var stockRaw = $('pStock').value.trim();
-    var stock = stockRaw === '' ? null : Math.max(0, Math.floor(Number(stockRaw)) || 0);
+    var stockNum = Number(stockRaw);
+    if (stockRaw !== '' && (isNaN(stockNum) || stockNum < 0)) {
+      flash('productMsg', 'المخزون بالسالب مش منطقي — اكتب صفر أو أكتر');
+      return;
+    }
+    if (stockRaw !== '' && stockNum > S.MAXSTOCK) {
+      flash('productMsg', 'المخزون أكبر من مليون — غالبًا صفر زيادة');
+      return;
+    }
+    var stock = stockRaw === '' ? null : Math.floor(stockNum);
     data.products.push({ id: S.uid(), name: name, price: S.round2(price), active: true, stock: stock });
     $('productForm').reset();
     productsChanged();
@@ -314,14 +337,16 @@
       p.name = name;
     } else if (field === 'price') {
       var price = Number(e.target.value);
-      if (e.target.value.trim() === '' || isNaN(price) || price < 0) { e.target.value = p.price; return; }
+      if (e.target.value.trim() === '' || isNaN(price) || price < 0) { e.target.value = p.price; flash('productMsg', 'السعر بالسالب مش منطقي — رجعنا السعر القديم'); return; }
+      if (price > S.MAXM) { e.target.value = p.price; flash('productMsg', 'السعر أكبر من ١٠٠ مليون — غالبًا صفر زيادة، رجعنا السعر القديم'); return; }
       p.price = S.round2(price);
     } else if (field === 'stock') {
       var sv = e.target.value.trim();
       if (sv === '') { p.stock = null; }
       else {
         var sn = Number(sv);
-        if (isNaN(sn) || sn < 0) { e.target.value = p.stock == null ? '' : p.stock; return; }
+        if (isNaN(sn) || sn < 0) { e.target.value = p.stock == null ? '' : p.stock; flash('productMsg', 'المخزون بالسالب مش منطقي — رجعنا القيمة القديمة'); return; }
+        if (sn > S.MAXSTOCK) { e.target.value = p.stock == null ? '' : p.stock; flash('productMsg', 'المخزون أكبر من مليون — غالبًا صفر زيادة'); return; }
         p.stock = Math.floor(sn);
       }
     } else if (field === 'active') {

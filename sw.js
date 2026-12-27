@@ -1,4 +1,4 @@
-const CACHE = 'shop-toolkit-ar-v4';
+const CACHE = 'shop-toolkit-ar-v4-37e13658';
 const PREFIX = 'shop-toolkit-ar-';
 const LEGACY = ['v3-shop-toolkit-ar'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
@@ -8,5 +8,5 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; }).catch(() => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match('./offline.html') : caches.match('./index.html')))));
+  e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; }).catch(() => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match('./offline.html') : new Response('offline', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })))));
 });

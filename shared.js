@@ -2,6 +2,10 @@
   'use strict';
 
   var KEY = 'shopToolkit.v1';
+  var MAXM = 100000000; // 100 million: above this is almost surely an extra zero
+  var MAXQ = 100000;
+  var MAXSTOCK = 1000000;
+  function clampMoney(v) { var n = Number(v); return isFinite(n) ? Math.min(MAXM, Math.max(0, n)) : 0; }
 
   var STATUSES = [
     { id: 'new', label: 'جديد' },
@@ -37,8 +41,14 @@
         phone: String(s.phone || ''),
         nextOrderNo: Math.max(next, maxNo + 1)
       },
-      products: Array.isArray(d.products) ? d.products : [],
-      orders: orders
+      products: (Array.isArray(d.products) ? d.products : []).filter(function (p) { return p && typeof p === 'object'; })
+        .map(function (p) { return Object.assign({}, p, { price: clampMoney(p.price),
+          stock: p.stock == null ? null : Math.min(MAXSTOCK, Math.max(0, Math.floor(Number(p.stock)) || 0)) }); }),
+      orders: orders.filter(function (o) { return o && typeof o === 'object'; })
+        .map(function (o) { return Object.assign({}, o, { total: clampMoney(o.total),
+          items: (Array.isArray(o.items) ? o.items : []).map(function (i) {
+            return Object.assign({}, i, { price: clampMoney(i && i.price),
+              qty: Math.min(MAXQ, Math.max(0, Number(i && i.qty) || 0)) }); }) }); })
     };
   }
 
@@ -152,6 +162,10 @@
 
   global.ShopToolkit = {
     KEY: KEY,
+    MAXM: MAXM,
+    MAXQ: MAXQ,
+    MAXSTOCK: MAXSTOCK,
+    clampMoney: clampMoney,
     STATUSES: STATUSES,
     statusLabel: statusLabel,
     emptyData: emptyData,
